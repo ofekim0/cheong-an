@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils/cn';
 
 const ACTION_CLASS = cn(
   buttonVariants(),
-  'h-11 rounded-full px-5 text-[15px] font-semibold',
+  'focus-outline h-11 rounded-full px-5 text-[15px] font-semibold',
 );
 
 /**

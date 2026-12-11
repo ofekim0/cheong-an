@@ -115,3 +115,23 @@
     caret-color: var(--primary);
   }
 }
+
+/*
+ * 사이트 포커스 외곽선을 되살린다 (#111 Step b-2).
+ *
+ * shadcn `buttonVariants`는 `outline-none`으로 위 전역 `:focus-visible` 외곽선을 지우고
+ * 50% 투명 링을 그린다 — 하늘색 바탕 대비 약 2.2:1로 WCAG 1.4.11(3:1)에 못 미친다.
+ * `button.tsx`는 고치지 않고(ADR 016 유지 조건), 버튼 모양 링크에 이 유틸리티를 붙여
+ * 전역과 같은 외곽선으로 맞추고 투명 링은 끈다.
+ */
+@utility focus-outline {
+  &:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    /*
+     * `focus-visible:ring-3`도 같은 명시도(클래스 + :focus-visible)이고 유틸리티 정렬에서
+     * 뒤에 오므로, 링 변수만 !important로 끈다(브라우저 측정으로 확인).
+     */
+    --tw-ring-shadow: 0 0 #0000 !important;
+  }
+}
