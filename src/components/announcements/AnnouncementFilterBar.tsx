@@ -1,4 +1,5 @@
-import { ListLink } from '@/components/announcements/ListLink';
+import { DistrictFilter } from '@/components/announcements/DistrictFilter';
+import { FilterChip } from '@/components/announcements/FilterChip';
 import { ANNOUNCEMENTS_PATH } from '@/constants/announcements';
 import type { AnnouncementFilters } from '@/lib/announcements/filterAnnouncements';
 import {
@@ -23,8 +24,8 @@ import {
  * 뿐일 수 있는데, page를 유지하면 "이 페이지에는 공고가 없습니다"가 뜬다.
  * 필터 변경은 목록의 정체가 바뀌는 일이므로 첫 페이지로 돌아가는 게 맞다.
  *
- * 스타일은 흐름 검증 수준의 최소 형태다. 실제 디자인은 Sprint 2 화면이 모두
- * 잡힌 뒤 일괄 작업한다(/subscribe·카드와 동일한 방침).
+ * 칩 모양은 `FilterChip`, 지역구 줄은 `DistrictFilter`(Sprint 3 전까지 자리만)가
+ * 맡는다(#111 Step b-1).
  */
 
 /** 한 차원의 선택지. `value: undefined`가 "전체"(그 차원에 제약 없음)다. */
@@ -68,7 +69,7 @@ export function AnnouncementFilterBar({
   };
 
   return (
-    <div className="mb-6 flex flex-col gap-2">
+    <div className="mt-5 flex flex-col gap-3">
       <FilterGroup
         label="유형"
         param={TYPE_PARAM}
@@ -83,6 +84,7 @@ export function AnnouncementFilterBar({
         selected={current[RECRUITMENT_PARAM]}
         hrefFor={hrefFor}
       />
+      <DistrictFilter />
     </div>
   );
 }
@@ -102,32 +104,21 @@ function FilterGroup({
   hrefFor: (param: string, value: string | undefined) => string;
 }) {
   return (
-    <nav aria-label={`${label} 필터`} className="flex items-center gap-2">
-      <span className="w-8 shrink-0 text-xs text-zinc-500">{label}</span>
-      <ul className="flex flex-wrap items-center gap-1">
-        {options.map((option) => {
-          const isSelected = option.value === selected;
-
-          return (
-            <li key={option.value ?? 'all'}>
-              {isSelected ? (
-                <span
-                  aria-current="true"
-                  className="rounded-full bg-zinc-900 px-3 py-1 text-sm text-white"
-                >
-                  {option.label}
-                </span>
-              ) : (
-                <ListLink
-                  href={hrefFor(param, option.value)}
-                  className="rounded-full border border-zinc-200 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-100"
-                >
-                  {option.label}
-                </ListLink>
-              )}
-            </li>
-          );
-        })}
+    <nav aria-label={`${label} 필터`} className="flex items-center gap-3">
+      <span className="text-muted-foreground w-10 shrink-0 text-[13px] font-medium">
+        {label}
+      </span>
+      <ul className="flex flex-wrap items-center gap-2">
+        {options.map((option) => (
+          <li key={option.value ?? 'all'}>
+            <FilterChip
+              href={hrefFor(param, option.value)}
+              selected={option.value === selected}
+            >
+              {option.label}
+            </FilterChip>
+          </li>
+        ))}
       </ul>
     </nav>
   );

@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ANNOUNCEMENT_TYPE_LABEL,
+  applicationDateDisplay,
   formatApplicationDate,
   formatDate,
+  isApplicationClosed,
   listCountLabel,
+  listEmptyAction,
   listEmptyMessage,
   RECRUITMENT_TYPE_LABEL,
+  todayInSeoul,
 } from './formatAnnouncement';
 
 describe('라벨 맵', () => {
@@ -77,5 +81,88 @@ describe('listCountLabel', () => {
 
   it('필터가 있으면 조건에 맞는 건수', () => {
     expect(listCountLabel(13, true)).toBe('조건에 맞는 공고 13건');
+  });
+});
+
+describe('todayInSeoul', () => {
+  it('UTC 자정 직전이어도 서울 날짜(다음 날)를 돌려준다', () => {
+    // UTC 2026-12-10 15:30 = 서울 2026-12-11 00:30
+    expect(todayInSeoul(new Date('2026-12-10T15:30:00Z'))).toBe('2026-12-11');
+  });
+
+  it('서울 자정 직전은 같은 날이다', () => {
+    // UTC 2026-12-11 14:59 = 서울 2026-12-11 23:59
+    expect(todayInSeoul(new Date('2026-12-11T14:59:00Z'))).toBe('2026-12-11');
+  });
+});
+
+describe('isApplicationClosed', () => {
+  const today = '2026-09-07';
+
+  it('신청일이 오늘보다 이전이면 마감이다', () => {
+    expect(isApplicationClosed('2026-09-02', today)).toBe(true);
+  });
+
+  it('신청일 당일은 마감이 아니다', () => {
+    expect(isApplicationClosed('2026-09-07', today)).toBe(false);
+  });
+
+  it('신청일이 미래면 마감이 아니다', () => {
+    expect(isApplicationClosed('2026-09-12', today)).toBe(false);
+  });
+
+  it('신청일이 없으면 마감으로 보지 않는다', () => {
+    expect(isApplicationClosed(null, today)).toBe(false);
+  });
+
+  it('형식이 어긋난 값은 마감으로 보지 않는다', () => {
+    expect(isApplicationClosed('2026.09.01', today)).toBe(false);
+  });
+});
+
+describe('applicationDateDisplay', () => {
+  const today = '2026-09-07';
+
+  it('올해 날짜는 월.일만 크게 쓰고 연도를 붙이지 않는다', () => {
+    expect(applicationDateDisplay('2026-09-12', today)).toEqual({
+      primary: '09.12',
+      year: null,
+    });
+  });
+
+  it('올해가 아니면 연도를 따로 돌려준다', () => {
+    expect(applicationDateDisplay('2027-01-05', today)).toEqual({
+      primary: '01.05',
+      year: '2027',
+    });
+  });
+
+  it('날짜가 없으면 미정이다', () => {
+    expect(applicationDateDisplay(null, today)).toEqual({
+      primary: '미정',
+      year: null,
+    });
+  });
+
+  it('형식이 어긋난 값은 원본을 그대로 드러낸다', () => {
+    expect(applicationDateDisplay('2026/09/12', today)).toEqual({
+      primary: '2026/09/12',
+      year: null,
+    });
+  });
+});
+
+describe('listEmptyAction', () => {
+  it('필터 결과가 있는데 페이지가 비었으면 첫 페이지로 보낸다', () => {
+    expect(listEmptyAction(5, true)).toBe('firstPage');
+    expect(listEmptyAction(5, false)).toBe('firstPage');
+  });
+
+  it('필터에 걸리는 공고가 없으면 필터를 풀게 한다', () => {
+    expect(listEmptyAction(0, true)).toBe('clearFilters');
+  });
+
+  it('공고가 하나도 없으면 알림 받기를 권한다', () => {
+    expect(listEmptyAction(0, false)).toBe('subscribe');
   });
 });
