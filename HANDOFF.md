@@ -5,11 +5,11 @@
 
 ---
 
-## 0. 최신 상태 (2026-12-08 기준)
+## 0. 최신 상태 (2026-12-11 기준)
 
 ### ✅ 완료 — UI 디자인 품질 검증 도구 Impeccable 도입 (#114, ADR 018, PR #115 머지 2026-11-27 · `PRODUCT.md` PR #117 머지 2026-12-04, #114 닫음)
 
-**UI 결과물을 검증하는 도구로 [Impeccable](https://github.com/pbakaus/impeccable)(v4.11.1)을 프로젝트 범위에 설치했다.** #111은 v0가 디자인을 **생성**하고 ADR 016의 shadcn/ui가 컴포넌트 기반을 맡는데, 결과물을 **검증**할 수단이 없었다. Impeccable은 그 결과를 재는 역할만 한다. 디자인을 새로 만드는 명령(`bolder`·`overdrive`·`live`)은 v0와 겹쳐서 쓰지 않는다. 근거와 선택지(수동 검토 / axe·Lighthouse / 전면 도입 / 단계적 도입 채택)는 **ADR 018**이 단일 출처다.
+**UI 결과물을 검증하는 도구로 [Impeccable](https://github.com/pbakaus/impeccable)(v4.11.1)을 프로젝트 범위에 설치했다.** #111은 v0가 디자인을 **생성**하고 ADR 016의 shadcn/ui가 컴포넌트 기반을 맡는데, 결과물을 **검증**할 수단이 없었다. Impeccable은 그 결과를 재는 역할만 한다. 디자인을 새로 만드는 명령(`bolder`·`overdrive`·`live`)은 v0와 겹쳐서 쓰지 않는다. 근거와 선택지(수동 검토 / axe·Lighthouse / 전면 도입 / 단계적 도입 채택)는 **ADR 018**이 단일 출처다. **→ 2026-12-11 개정: #111 생성도 Impeccable이 맡는다**(v0 경로 폐기, ADR 018 "개정" 절 · 아래 #111 섹션).
 
 - **설치 산출물은 커밋하지 않는다.** `.claude/skills/impeccable/`·`.claude/agents/impeccable-*.md`(68개 파일)는 `.gitignore` 처리했다. 새 환경에서는 `npx impeccable install --providers=claude --scope=project`로 재설치하고 훅 질문에 `n`을 입력한다. 커밋하는 것은 프로젝트 설정 `.impeccable/config.json`뿐이다(크롤러 픽스처 `src/lib/crawler/__fixtures__/**` 검출 제외).
 - **디자인 훅·CI 게이트는 보류했다.** CI(`detect --sarif`)는 #111 Step d 머지 후 건다. 훅은 수동 `detect`를 잊는 일이 생기면 켠다(ADR 018 승격 조건).
@@ -21,15 +21,13 @@
 1. ~~설치(훅 거절)~~ → ~~`.gitignore`·픽스처 제외~~ → ~~ADR 018~~ (PR #115, 2026-11-27 완료)
 2. ~~`/impeccable init` → `PRODUCT.md`~~ (PR #117, 2026-12-04 완료 — #114 닫음)
 
-**3단계 이후는 리디자인 결정 게이트 뒤로 밀렸다**(아래 #111 섹션). Impeccable 리디자인 경로를 택하면 4단계 `DESIGN.md`는 Step a에 합쳐진다(new-work 흐름이 마무리 단계에서 기록).
+3. ~~#111 Step a: Pretendard 주입 + `body` Arial 정리 → `detect src/`의 `overused-font` 소거~~ (PR #119, 2026-12-11 완료 — 검출 0건)
+4. **`DESIGN.md`는 #111 빌드 마무리에서 작성한다**(ADR 018 개정): Step d까지 머지된 뒤 `new-work` 마무리 — 검수 에이전트(`impeccable-finish-reviewer`) 판정 → documenter가 빌드 결과에서 `DESIGN.md`·`.impeccable/design.json` 작성. 원안의 "Step a 머지 후 `/impeccable document`"는 대체됐다.
+5. **#111 Step b~d**: 각 Step 뒤 해당 화면 렌더 스캔(`detect http://localhost:3000/...`, PowerShell에서 띄운 dev 서버)과 `critique`·`audit`. 기준은 방향 계약 + `v0-prompt.md` "유지" 섹션의 접근성 요구(대비 AA, 선택 상태를 형태로도 구분). WCAG 예외 판단은 `npx impeccable ignores add-value` 또는 인라인 주석에 사유.
+6. **Step d 머지 후 CI 게이트**: `ci.yml`에 `detect --sarif` → `upload-sarif`(code scanning). 이 시점에 ADR 018을 "수락됨"으로.
+7. **(조건부) 디자인 훅**: 수동 `detect`를 잊는 일이 생기면 `/impeccable hooks on`.
 
-3. **#111 Step a 이식**: Pretendard를 주입할 때 `globals.css`의 `body` Arial 선언을 정리하고, `npx impeccable detect src/`로 `overused-font`가 사라졌는지 확인한다.
-4. **Step a 머지 후 `/impeccable document` → `DESIGN.md`**. 이후 `typeset`·`layout` 같은 명령이 새 토큰을 기준으로 동작한다.
-5. **#111 Step b~d**: 각 Step을 이식한 뒤 해당 화면을 렌더 스캔(`detect http://localhost:3000/...`, PowerShell에서 띄운 dev 서버)하고 `/impeccable critique`·`audit <화면>`으로 확인한다. 기준은 v0 프롬프트의 접근성 요구(대비 AA, 선택 상태를 형태로도 구분)다. WCAG 예외로 판단한 검출은 `npx impeccable ignores add-value` 또는 인라인 주석에 사유를 남긴다.
-6. **Step d 머지 후 CI 게이트**: `ci.yml`에 `detect --sarif` → `upload-sarif`(code scanning)를 붙인다. 이 시점에 ADR 018을 "수락됨"으로 바꾼다.
-7. **(조건부) 디자인 훅**: 에이전트에게 UI 편집을 맡기다 수동 `detect`를 잊는 일이 생기면 `/impeccable hooks on`.
-
-쓰지 않는 것: `bolder`·`overdrive`·`live`·`generate` 같은 생성 명령(v0와 역할이 겹친다). 특히 `live`의 Apply는 채팅 세션이 없으면 권한 우회 모드로 CLI를 실행한다(ADR 018 주의 사항).
+쓰지 않는 것: `live`·`generate`(Apply가 채팅 세션이 없으면 권한 우회 모드로 CLI를 실행 — ADR 018 주의 사항). 생성 명령(`new-work` 흐름, `polish`·`harden` 등)은 ADR 018 개정으로 허용됐다.
 
 ### 🔄 관찰 중 — 크롤 스케줄러 이전 (#102, ADR 017, PR #113 머지 2026-11-23)
 
@@ -47,23 +45,25 @@
 1. **테스트 Supabase(`cheong-an-test`) 자동 일시정지 재발** — 9월 이후 PR이 없어 멈춰 CI 빌드·Vercel Preview가 `fetch failed`(`ENOTFOUND`)로 실패. Resume 직후 몇 분은 DNS는 풀려도 **Cloudflare 521**이 난다 — 실제 조회(`/rest/v1/announcements` + service role)가 200이 된 뒤 재실행해야 한다. 오래 쉰 뒤 PR을 올릴 때는 먼저 Resume.
 2. **E2E 러너 `ubuntu-24.04` 고정** — `ubuntu-latest`가 26.04로 바뀌면서 Playwright 1.58이 `does not support chromium on ubuntu26.04-x64`로 설치를 거부했다. **임시 조치**이고, Playwright를 26.04 지원 버전으로 올리면 되돌린다(`e2e.yml` 주석). `ci.yml`·`crawl.yml`은 Playwright를 쓰지 않아 `ubuntu-latest` 유지.
 
-### ⏸ 일시 정지 — UI 디자인 일괄 적용 (#111, 리디자인 경로 검토 중)
+### 🔄 진행 중 — UI 디자인 일괄 적용 (#111, Impeccable 경로, Step a 완료 PR #119 머지 2026-12-11)
 
-**2026-12-08 일시 정지: 이식 전에 디자인 경로를 다시 정한다.** 기존 계획(v0 생성 → ZIP 수동 이식)과 Impeccable 리디자인(`new-work`: 방향 후보 비교 → 레포 코드에 바로 적용) 중 하나를 고른다. 이식 코드는 아직 없으므로 버려지는 작업은 없다.
+**2026-12-11 결정 게이트 결론: v0 이식 대신 Impeccable 리디자인으로 간다.** v0 1회 생성 결과와 Impeccable 방향 라운드(카드만)를 나란히 비교했다. 시각 세계는 거의 같았고(밝은 바탕·파란 주색) 완성도와 이식 비용에서 갈렸다 — v0 결과는 템플릿 기준에 걸리고 접근성 위반 2건(단일 선택 칩을 색만으로 구분, 마감 카드 투명도로 대비 약 3.0:1), 한 줄 압축 코드라 손 이식이 필요했다. 비교표·근거는 **ADR 018 "개정" 절**이 단일 출처.
 
-1. **사전 정리**: Impeccable 업데이트(v4.11.1 → v4.13.2, 새 세션에서) · `feat/111-ui-design-a`를 main 위로 리베이스
-2. **결정 게이트**: v0 1회 생성(미리보기만, ZIP 보관)과 Impeccable 방향 라운드(카드만, 코드 적용 전에 멈춤)를 나란히 비교한다. 둘 다 코드를 만들지 않는다.
-3. **기록**: v0를 택하면 기존 Step a~d를 그대로 진행한다. Impeccable을 택하면 ADR 018을 개정(생성 명령 허용)하고, ADR 016(shadcn/ui) 유지 조건과 Pretendard 고정 여부를 정한다. `v0-prompt.md`는 지우지 않고 "폐기 + 대체 경로 포인터"를 단다.
-4. **Step a 재정의**: 할 일(토큰·폰트·헤더/푸터·루트 레이아웃·다크 블록 제거·`body` Arial 제거)과 검증(`detect src/`의 `overused-font` 소거)은 같다. 가져오는 곳만 바뀐다. 이후 b → c → d, Step d 뒤 CI 게이트 순서도 같다.
+- **방향**: 2라운드(밝은 바탕 + 파란 톤 고정) 카드 "부드러운 생활 앱" — **파랑은 누를 수 있는 요소에만**, 카테고리 표준을 **토스·당근** 수준으로 다듬는다. 세부(첫 화면 구성 등)는 방향 계약 `.impeccable/surfaces/src-app-announcements-boardid-page-tsx.md`(상세 기본, 목록·홈·구독 관련 대상)가 단일 출처.
+- **기능 명세는 `docs/design/v0-prompt.md`의 "유지" 섹션**(화면·상태·데이터 규칙·접근성). 디자인 지시는 폐기(문서 머리의 처리 표).
+- **고정 제약**: Pretendard 단일 서체(동적 서브셋), shadcn/ui 골격(ADR 016 개정 — 유지 조건 3가지), 라이트 전용, 메뉴는 상단 헤더 3개. **하단 탭바는 보류** — 재검토 신호는 PWA 설치 지원·메뉴 4개 이상(ADR 018 개정 "보류한 결정").
 
-아래는 일시 정지 전(2026-09-07 착수) 기록이다.
+**Step a 완료·머지**(PR #119, 2026-12-11): shadcn 초기화(Radix, `utils` → 기존 `cn`, 미사용 의존성은 첫 컴포넌트 때 추가), `globals.css` 역할 토큰(행동 전용 파랑 `#1d56e0`, 대비 계산값 주석), Pretendard 동적 서브셋, 메뉴 상수(`src/constants/navigation.ts`) + `SiteHeader`·`MainNav`·`HeaderAccount`·`SiteFooter`. 유닛 330 → **335**, E2E 12/12, `detect` 0건, 빌드 기호 불변(`/`·`/announcements` ○, 상세·구독 ◐). 학습 문서 `docs/learning/step111-static-shell-personalization.md`.
 
-**Step a의 문서만 작성됐고 아직 머지되지 않았다** — 브랜치 `feat/111-ui-design-a`(origin push, PR 없음)에 `88a65ef` v0 프롬프트 초안(`docs/design/v0-prompt.md`) + **ADR 016**(shadcn/ui 도입) 과 `6157a14` PROJECT_PLAN(Could Have "가까운 지하철역 표시", Won't Have 절 신설)·v0 프롬프트 보강. 코드 이식(shadcn 초기화·토큰·Pretendard·헤더·레이아웃)은 미착수. **다음 행동은 v0 생성**(사용자 작업 — `v0-prompt.md` "절차" 1~4) → Step a 이식 → b(홈·목록) → c(상세) → d(구독). Sprint 3 지역구·유형 필터는 Step b·d에서 **마크업 자리만** 두고 동작은 Sprint 3에서 붙인다(UI 틀을 먼저 잡는 순서로 확정, 2026-11-23).
+- **헤더 계정 표시는 브라우저에서 그린다(표시 전용)**: 서버에서 세션을 읽으면 모든 페이지에 요청마다 조회가 붙고 static shell이 깨진다. 권한 판정은 기존대로 서버(`getClaims`). Supabase 클라이언트는 `import()` 지연 로드 — 정적 import 때 홈 첫 로드 JS gzip +72KB → +10KB(184 → 194KB).
+- **함정**: Cache Components에서 `usePathname`도 동적 라우트(`/announcements/[boardId]`)에서는 Suspense가 필요하다(빌드 실패). fallback은 "표시 없는 메뉴"로 둬 셸에서 링크가 사라지지 않게 했다.
+- **함정**: 캡처용으로 E2E 포트(3100)에 `next start`를 띄워 둔 채 E2E를 돌리면 Playwright가 그 서버를 재사용해(`reuseExistingServer`) 테스트 DB가 아닌 `.env.local`로 돈다 — 시드 미노출 등으로 실패. 수동 서버는 다른 포트로.
+- **미확인**: 로그인 상태 헤더의 계정 표시를 화면으로 직접 보지 못했다(E2E 로그인 테스트는 통과). 프로덕션에서 360px로 한 번 확인.
+- PR #119는 squash가 아니라 머지 커밋으로 들어가 컨벤션 밖 메시지 `3077a63`이 히스토리에 남았다(기록만).
 
-- **#112**(2026-09-07 등록): 홈 카드용 단지 사진·지하철역을 "주택찾기" 페이지에서 수집. #111 디자인이 사진 자리·지하철역 줄을 유지하고 데이터 없이 자리표시 상태로 먼저 배포하므로 **#111을 막지 않는다.**
-- `6157a14`의 커밋 메시지가 컨벤션(`docs: ...`) 밖이다 — PR squash 시 제목으로 맞춘다.
-- **Impeccable 검증 연결(ADR 018)**: Step a에서 Pretendard를 주입할 때 `globals.css`의 `body` Arial 선언을 정리하고, `npx impeccable detect src/`로 `overused-font` 검출이 사라졌는지 확인한다. **Step a 머지 후** `/impeccable document`로 `DESIGN.md`를 작성한다(그 전에 작성하면 교체될 템플릿 기본값이 기록된다). 각 Step을 이식한 뒤에는 해당 화면의 렌더 스캔(`detect http://localhost:3000/...`)과 `critique`/`audit`로 v0 프롬프트의 접근성 요구(대비 AA, 선택 상태를 형태로도 구분)를 확인한다.
-- **ADR 번호**: 브랜치의 ADR 016이 머지 전이라 Impeccable ADR은 018로 건너뛰었다. 016을 머지할 때 번호가 충돌하지 않는다.
+**다음**: **Step b(홈·목록)를 b-1(목록) → b-2(홈)로 나누는 것을 제안**(목록이 카드·칩 같은 핵심 컴포넌트를 만들고 홈이 재사용) → c(상세: 조건 4개 카드 + 하단 "원본 공고 보기" 고정 버튼) → d(구독) → 빌드 마무리(검수 에이전트 + `DESIGN.md`) → CI 게이트. Sprint 3 지역구·유형 필터는 Step b·d에서 **마크업 자리만** 두고 동작은 Sprint 3(2026-11-23 확정 순서 유지). Step b 착수 전 새 세션에서 **Impeccable 업데이트**(v4.13.2 → v4.13.8).
+
+- **#112**(2026-09-07 등록): 홈 카드용 단지 사진·지하철역을 "주택찾기" 페이지에서 수집. 데이터 없이 동작하도록 만들므로 **#111을 막지 않는다.**
 
 ### ✅ 완료 — 목록 데이터 전달 모델 전환 (#106, ADR 015, 2026-09-04 이슈 닫음)
 
@@ -117,17 +117,17 @@
 
 **Sprint 2 잔여는 UI 디자인 일괄 작업 1건이다.** 마일스톤(MVP 경로)은 달성했지만 Sprint 종료는 아니므로 **회고는 잔여 완료 후**에 쓴다. ADR 015(목록 데이터 전달 모델 전환, #106)는 2026-09-04 완료됐다 — Sprint 2 편입 여부는 회고 작성 시 정리한다(계획에 없던 성능 작업이 Sprint 중간에 들어온 경위 포함).
 
-**다음 작업 순서**: ~~① `'use cache: remote'` 캐시 적중 확인~~(2026-09-02 완료) → ~~① #86~~(2026-09-03 완료) → ~~① 상세 페이지~~(2026-09-04 완료 — 위 #96·#98 섹션) → ~~① #106 Step c 머지~~(2026-09-04 완료 — 위 #106 섹션) → **① UI 디자인 #111**(2026-12-08 일시 정지 — 리디자인 결정 게이트, 위 "⏸ 일시 정지") → ② 회고. 병행: **#102 관찰 후 마무리**(위 "🔄 관찰 중"), ~~#114 `PRODUCT.md` 작성~~(2026-12-04 완료).
+**다음 작업 순서**: ~~① `'use cache: remote'` 캐시 적중 확인~~(2026-09-02 완료) → ~~① #86~~(2026-09-03 완료) → ~~① 상세 페이지~~(2026-09-04 완료 — 위 #96·#98 섹션) → ~~① #106 Step c 머지~~(2026-09-04 완료 — 위 #106 섹션) → **① UI 디자인 #111**(2026-12-11 Impeccable 경로 확정·Step a 완료 — 다음 Step b-1, 위 "🔄 진행 중") → ② 회고. 병행: **#102 관찰 후 마무리**(위 "🔄 관찰 중"), ~~#114 `PRODUCT.md` 작성~~(2026-12-04 완료).
 
-**열려 있는 이슈**(2026-11-27 기준). ~~#101~~은 PR #105로 닫혔다.
+**열려 있는 이슈**(2026-12-11 기준). ~~#101~~은 PR #105로 닫혔다.
 
-| 이슈 | 내용                                               | 성격                                                          |
-| ---- | -------------------------------------------------- | ------------------------------------------------------------- |
-| #111 | UI 디자인 일괄 적용 (v0)                           | Sprint 2 마지막 항목. 리디자인 경로 결정 게이트에서 일시 정지 |
-| #112 | 주택찾기 페이지 크롤로 단지 사진·지하철역 수집     | #111 홈 카드 데이터. #111을 막지 않음(자리표시로 먼저 배포)   |
-| #102 | 크롤 스케줄이 설정(매시)과 달리 하루 3~8회만 실행  | **PR #113 머지(cron-job.org 이전)** — 관찰 후 닫음            |
-| #100 | 없는 공고 상세가 404 대신 200 (soft 404)           | PPR 구조의 대가. 고치면 static shell을 잃는다                 |
-| #103 | `NEXT_PUBLIC_SITE_URL` → `SITE_URL` (서버 전용 값) | 명명 정합성. 우선순위 낮음                                    |
+| 이슈 | 내용                                               | 성격                                                        |
+| ---- | -------------------------------------------------- | ----------------------------------------------------------- |
+| #111 | UI 디자인 일괄 적용 (Impeccable 경로)              | Sprint 2 마지막 항목. Step a 완료(PR #119), 다음 Step b-1   |
+| #112 | 주택찾기 페이지 크롤로 단지 사진·지하철역 수집     | #111 홈 카드 데이터. #111을 막지 않음(자리표시로 먼저 배포) |
+| #102 | 크롤 스케줄이 설정(매시)과 달리 하루 3~8회만 실행  | **PR #113 머지(cron-job.org 이전)** — 관찰 후 닫음          |
+| #100 | 없는 공고 상세가 404 대신 200 (soft 404)           | PPR 구조의 대가. 고치면 static shell을 잃는다               |
+| #103 | `NEXT_PUBLIC_SITE_URL` → `SITE_URL` (서버 전용 값) | 명명 정합성. 우선순위 낮음                                  |
 
 **Step c-3 완료·머지**(PR #91, 2026-09-02) **— 필터 UI**. 공고 유형·모집 구분을 URL 쿼리(`?type=`·`?recruitment=`)로 걸고, `AnnouncementFilterBar`(서버 컴포넌트 + 링크, JS 0)로 노출한다. 파싱은 `src/lib/announcements/parseListParams.ts`로 분리해 테스트를 붙였다(`parsePageParam`도 c-2의 페이지 파일에서 여기로 이동) — 공개 쿼리스트링은 누구나 바꿀 수 있어 "잘못된 입력을 어떻게 다루는가"가 곧 방어선이고, 원칙은 **모르는 값은 무시**(제약 없음으로 취급, 400·500 아님)다. enum이라 화이트리스트로 닫아 검증하고 배열로 온 값은 첫 값만 쓴다. **필터 변경 시 `page`를 버리고, 페이지 이동 시 필터는 유지한다**(`baseParams`) — 전자를 유지하면 4페이지에서 필터를 걸었을 때 빈 화면이 뜬다. 빈 목록 문구는 셋으로 갈랐다(조건 불일치 / 페이지 범위 초과 / 진짜 0건 — 사용자가 취할 행동이 각각 다르다). 유닛 261 → 294. 학습 문서·ADR 없음 — c-2 패턴의 적용이고 ADR 013이 이미 "c-3은 인자 추가로 끝난다"까지 적어뒀다. 프로덕션 스모크로 집계 정합 확인(공공 1 + 민간 68 = 69, 최초 13 + 추가 56 = 69).
 
