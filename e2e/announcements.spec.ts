@@ -13,29 +13,15 @@
 
 import { expect, test } from '@playwright/test';
 
-import {
-  deleteAnnouncement,
-  SEED_ANNOUNCEMENT,
-  seedAnnouncement,
-} from './helpers/announcements';
+import { SEED_ANNOUNCEMENT } from './helpers/announcements';
 
 const DETAIL_PATH = `/announcements/${SEED_ANNOUNCEMENT.board_id}`;
 
+// 시드 공고는 setup 프로젝트(`global.setup.ts`)가 실행 시작 전에 넣고 지우지 않는다.
+// 예전에는 이 spec이 beforeAll/afterAll로 넣고 지웠고, 그 삭제 race 때문에 직렬
+// 실행이었다 — 삭제가 없어져 직렬일 이유도 없다.
 test.describe('공고 목록 → 상세 이동 (비로그인)', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
-
-  // 두 테스트가 같은 시드 row를 공유하므로 직렬 실행한다 — fullyParallel에서 워커가
-  // 갈리면 beforeAll/afterAll이 워커마다 돌아, 한쪽의 afterAll이 시드를 지우는 사이
-  // 다른 쪽 상세 페이지가 404가 되는 race가 난다(sendChannels.spec.ts와 같은 이유).
-  test.describe.configure({ mode: 'serial' });
-
-  test.beforeAll(async () => {
-    await seedAnnouncement();
-  });
-
-  test.afterAll(async () => {
-    await deleteAnnouncement(SEED_ANNOUNCEMENT.board_id);
-  });
 
   test('카드를 클릭하면 내부 상세로 이동하고 제목·날짜·본문·원본 링크가 렌더된다', async ({
     page,
