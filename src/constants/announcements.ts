@@ -8,6 +8,15 @@
 /** 목록 한 페이지에 표시할 공고 수. Step c의 페이지네이션 UI가 총 페이지 계산에 함께 쓴다. */
 export const ANNOUNCEMENTS_PAGE_SIZE = 20;
 
+/**
+ * 홈 "최근 공고"에 보여줄 공고 수 (#111 Step b-2).
+ *
+ * 홈은 서버에서 `paginate(items, 1, HOME_RECENT_COUNT)`로 잘라 넘긴다 — 전량을
+ * 넘기면 홈 static shell에도 전량이 실린다. 별도 선택 함수를 두지 않는 이유는
+ * 최근 N건이 곧 "N개씩 나눈 1페이지"라서다(정렬은 조회 쪽이 단일 출처).
+ */
+export const HOME_RECENT_COUNT = 3;
+
 /** 공고 목록 페이지 경로. 홈의 링크와 목록 내부 페이지네이션 링크가 공유한다. */
 export const ANNOUNCEMENTS_PATH = '/announcements';
 

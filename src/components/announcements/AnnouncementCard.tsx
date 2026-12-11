@@ -32,10 +32,16 @@ import type { AnnouncementSummary } from '@/types/announcement';
 export function AnnouncementCard({
   announcement,
   today,
+  headingLevel: Heading = 'h2',
 }: {
   announcement: AnnouncementSummary;
   /** 서울 기준 오늘('YYYY-MM-DD'). 마감 판정과 연도 생략 기준. */
   today: string;
+  /**
+   * 제목 요소. 목록은 페이지 제목(h1) 바로 아래라 h2, 홈은 "최근 공고"(h2) 섹션
+   * 아래라 h3를 넘긴다 — 제목으로 이동하는 화면 낭독기 사용자에게 위계가 맞게.
+   */
+  headingLevel?: 'h2' | 'h3';
 }) {
   const {
     boardId,
@@ -77,14 +83,14 @@ export function AnnouncementCard({
             </Badge>
           </div>
 
-          <h2
+          <Heading
             className={cn(
               'line-clamp-2 text-[17px] leading-snug font-semibold',
               closed ? 'text-muted-foreground' : 'text-foreground',
             )}
           >
             {title}
-          </h2>
+          </Heading>
 
           {location && (
             <p className="text-muted-foreground truncate text-[15px]">
