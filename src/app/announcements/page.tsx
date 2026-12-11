@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { Suspense } from 'react';
 
 import { AnnouncementList } from '@/components/announcements/AnnouncementList';
+import { AnnouncementListSkeleton } from '@/components/announcements/AnnouncementListSkeleton';
 import { ANNOUNCEMENTS_CACHE_TAG } from '@/constants/announcements';
 import { listAllAnnouncementSummaries } from '@/lib/supabase/announcementsRepository';
 import { getSupabaseAdminClient } from '@/lib/supabase/client';
@@ -56,30 +57,16 @@ async function fetchAllAnnouncements(): Promise<AnnouncementSummary[]> {
   return listAllAnnouncementSummaries(getSupabaseAdminClient());
 }
 
-/**
- * 목록 자리표시자. `useSearchParams`를 쓰는 하위 트리는 프리렌더 시 클라이언트 렌더로
- * 빠지므로 static shell에는 이것이 실리고, 하이드레이션 직후 URL대로 그려진다.
- */
-function AnnouncementListFallback() {
-  return (
-    <div aria-busy="true" className="flex flex-col gap-3">
-      {Array.from({ length: 5 }, (_, index) => (
-        <div key={index} className="h-24 animate-pulse rounded bg-zinc-100" />
-      ))}
-    </div>
-  );
-}
-
 export default async function AnnouncementsPage() {
   const items = await fetchAllAnnouncements();
 
   return (
-    <main className="mx-auto w-full max-w-2xl p-8">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">공고 목록</h1>
-      </header>
+    <main className="mx-auto w-full max-w-2xl px-4 pt-7 pb-16 sm:pt-10">
+      <h1 className="text-foreground text-[26px] leading-tight font-bold tracking-tight">
+        공고 목록
+      </h1>
 
-      <Suspense fallback={<AnnouncementListFallback />}>
+      <Suspense fallback={<AnnouncementListSkeleton />}>
         <AnnouncementList items={items} />
       </Suspense>
     </main>

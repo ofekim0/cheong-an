@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 
 import { AnnouncementCard } from '@/components/announcements/AnnouncementCard';
+import { AnnouncementEmptyState } from '@/components/announcements/AnnouncementEmptyState';
 import { AnnouncementFilterBar } from '@/components/announcements/AnnouncementFilterBar';
 import { AnnouncementPagination } from '@/components/announcements/AnnouncementPagination';
 import { ANNOUNCEMENTS_PAGE_SIZE } from '@/constants/announcements';
@@ -12,7 +13,7 @@ import {
 } from '@/lib/announcements/filterAnnouncements';
 import {
   listCountLabel,
-  listEmptyMessage,
+  todayInSeoul,
 } from '@/lib/announcements/formatAnnouncement';
 import {
   filtersToSearchParams,
@@ -36,6 +37,12 @@ import type { AnnouncementSummary } from '@/types/announcement';
  * (`page.tsx`)가 감싼다. 프리렌더 시 이 하위 트리는 클라이언트 렌더로 빠져 shell에는
  * fallback이 실리고, 하이드레이션 직후 URL대로 그려진다 — 데이터는 이미 페이로드에
  * 있어 서버 왕복은 없다.
+ *
+ * 마감 판정의 기준일(`today`)도 여기서 한 번 구한다. 이 트리는 브라우저에서만
+ * 그려지므로 서버 렌더와 날짜가 어긋나 하이드레이션이 깨질 일이 없다.
+ *
+ * 결과 요약 `<p>`는 `main`의 첫 직속 `<p>`여야 한다(E2E가 `main > p`로 찾는다).
+ * 그래서 이 컴포넌트는 감싸는 요소 없이 프래그먼트를 돌려준다.
  */
 export function AnnouncementList({
   items,
@@ -54,34 +61,41 @@ export function AnnouncementList({
     filters,
   });
   const hasFilters = hasActiveFilters(filters);
+  const today = todayInSeoul();
+  const baseParams = filtersToSearchParams(filters);
 
   return (
     <>
-      <AnnouncementFilterBar filters={filters} />
-
-      <p className="mb-6 text-sm text-zinc-600">
+      <p className="text-muted-foreground mt-1 text-[15px] tabular-nums">
         {listCountLabel(total, hasFilters)}
       </p>
 
-      {pageItems.length > 0 ? (
-        <ul className="flex flex-col gap-3">
-          {pageItems.map((announcement) => (
-            <AnnouncementCard
-              key={announcement.boardId}
-              announcement={announcement}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-zinc-500">
-          {listEmptyMessage(total, hasFilters)}
-        </p>
-      )}
+      <AnnouncementFilterBar filters={filters} />
+
+      <div className="mt-6">
+        {pageItems.length > 0 ? (
+          <ul className="flex flex-col gap-3">
+            {pageItems.map((announcement) => (
+              <AnnouncementCard
+                key={announcement.boardId}
+                announcement={announcement}
+                today={today}
+              />
+            ))}
+          </ul>
+        ) : (
+          <AnnouncementEmptyState
+            total={total}
+            hasFilters={hasFilters}
+            baseParams={baseParams}
+          />
+        )}
+      </div>
 
       <AnnouncementPagination
         currentPage={page}
         totalPages={totalPages}
-        baseParams={filtersToSearchParams(filters)}
+        baseParams={baseParams}
       />
     </>
   );

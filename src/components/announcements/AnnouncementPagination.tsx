@@ -1,5 +1,26 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
 import { ListLink } from '@/components/announcements/ListLink';
 import { ANNOUNCEMENTS_PATH } from '@/constants/announcements';
+import { paginationWindow } from '@/lib/announcements/paginationWindow';
+import { cn } from '@/lib/utils/cn';
+
+/** 페이지 버튼 공통 모양. 터치 영역은 높이 44px. */
+const PAGE_ITEM =
+  'inline-flex h-11 min-w-9 sm:min-w-11 items-center justify-center rounded-full text-[15px] tabular-nums';
+const PAGE_LINK = cn(
+  PAGE_ITEM,
+  'text-foreground font-medium transition-colors duration-150 ease-out hover:bg-secondary active:bg-secondary',
+);
+/**
+ * 번호 칸 안의 보이는 원. 모바일에서는 칸 폭(36px)이 높이(44px)보다 좁아 칸 자체를
+ * 칠하면 타원이 되므로, 터치 영역(바깥)과 보이는 원(안쪽)을 나눈다.
+ */
+const PAGE_DOT =
+  'inline-flex size-9 items-center justify-center rounded-full sm:size-11';
+
+/** 더 갈 곳이 없는 이전/다음. 비활성 요소라 대비 기준 밖이지만 형태는 남겨 자리가 흔들리지 않게 한다. */
+const PAGE_DISABLED = cn(PAGE_ITEM, 'text-muted-foreground/45');
 
 /**
  * 공고 목록 페이지네이션 (#83, Step c-2 → #106).
@@ -12,8 +33,9 @@ import { ANNOUNCEMENTS_PATH } from '@/constants/announcements';
  * 1페이지는 `?page=1`을 붙이지 않는다. 같은 내용이 두 주소(`/announcements`와
  * `?page=1`)로 갈리면 캐시 항목도 둘로 나뉘고 canonical URL도 모호해진다.
  *
- * 페이지 번호를 생략 부호 없이 전부 렌더한다 — 현재 데이터가 68건·페이지당 20건이라
- * 총 4페이지 규모다. 수백 페이지가 되기 전까지 생략 로직은 순수한 복잡도다.
+ * 번호는 처음·끝과 현재 앞뒤 한 개씩만 남기고 생략 부호로 접는다(`paginationWindow`).
+ * 360px 폭에 이전·다음까지 한 줄로 들어가도록, 모바일에서는 이전·다음을 아이콘만
+ * 보이고(이름은 화면 낭독기용으로 남긴다) 번호 칸을 36px로 줄인다. 높이는 44px 그대로다.
  */
 export function AnnouncementPagination({
   currentPage,
@@ -38,47 +60,67 @@ export function AnnouncementPagination({
     return query ? `${ANNOUNCEMENTS_PATH}?${query}` : ANNOUNCEMENTS_PATH;
   };
 
-  const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+  const items = paginationWindow(currentPage, totalPages);
 
   return (
     <nav aria-label="페이지 이동" className="mt-8 flex justify-center">
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-center gap-0.5 sm:gap-1">
         <li>
           {currentPage > 1 ? (
             <ListLink
               scrollToTop
               href={hrefForPage(currentPage - 1)}
               rel="prev"
-              className="rounded px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100"
+              className={cn(PAGE_LINK, 'gap-0.5 px-2 sm:pr-3.5 sm:pl-2.5')}
             >
-              이전
+              <ChevronLeft aria-hidden="true" className="size-4" />
+              <span className="sr-only sm:not-sr-only">이전</span>
             </ListLink>
           ) : (
             <span
               aria-hidden="true"
-              className="px-3 py-2 text-sm text-zinc-300"
+              className={cn(PAGE_DISABLED, 'gap-0.5 px-2 sm:pr-3.5 sm:pl-2.5')}
             >
-              이전
+              <ChevronLeft className="size-4" />
+              <span className="sr-only sm:not-sr-only">이전</span>
             </span>
           )}
         </li>
 
-        {pages.map((page) => (
+        {items.map((page) => (
           <li key={page}>
-            {page === currentPage ? (
+            {typeof page !== 'number' ? (
               <span
-                aria-current="page"
-                className="rounded bg-zinc-900 px-3 py-2 text-sm font-medium text-white"
+                aria-hidden="true"
+                className="text-muted-foreground inline-flex h-11 w-6 items-center justify-center text-[15px]"
               >
-                {page}
+                …
+              </span>
+            ) : page === currentPage ? (
+              <span aria-current="page" className={PAGE_ITEM}>
+                <span
+                  className={cn(
+                    PAGE_DOT,
+                    'bg-primary text-primary-foreground font-semibold',
+                  )}
+                >
+                  {page}
+                </span>
               </span>
             ) : (
               <ListLink
                 scrollToTop
                 href={hrefForPage(page)}
-                className="rounded px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100"
+                className={cn(PAGE_ITEM, 'group text-foreground font-medium')}
               >
-                {page}
+                <span
+                  className={cn(
+                    PAGE_DOT,
+                    'group-hover:bg-secondary group-active:bg-secondary transition-colors duration-150 ease-out',
+                  )}
+                >
+                  {page}
+                </span>
               </ListLink>
             )}
           </li>
@@ -90,16 +132,18 @@ export function AnnouncementPagination({
               scrollToTop
               href={hrefForPage(currentPage + 1)}
               rel="next"
-              className="rounded px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100"
+              className={cn(PAGE_LINK, 'gap-0.5 px-2 sm:pr-2.5 sm:pl-3.5')}
             >
-              다음
+              <span className="sr-only sm:not-sr-only">다음</span>
+              <ChevronRight aria-hidden="true" className="size-4" />
             </ListLink>
           ) : (
             <span
               aria-hidden="true"
-              className="px-3 py-2 text-sm text-zinc-300"
+              className={cn(PAGE_DISABLED, 'gap-0.5 px-2 sm:pr-2.5 sm:pl-3.5')}
             >
-              다음
+              <span className="sr-only sm:not-sr-only">다음</span>
+              <ChevronRight className="size-4" />
             </span>
           )}
         </li>
