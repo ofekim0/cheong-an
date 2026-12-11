@@ -1,26 +1,117 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * 청안 디자인 토큰 (#111 Step a).
+ *
+ * 방향: 옅은 하늘빛 바탕 + 흰 카드 + 파랑은 누를 수 있는 요소에만.
+ * 근거는 ADR 018 개정과 `.impeccable/surfaces/`의 방향 계약.
+ * 라이트 전용이라 다크 변형을 두지 않는다.
+ *
+ * 대비(WCAG AA)는 값을 바꿀 때마다 다시 계산한다.
+ * - foreground: 바탕 15.8 / 카드 17.4
+ * - muted-foreground: 바탕 6.1 / 카드 6.7 / muted 5.6
+ * - primary: 바탕 5.5 / 카드 6.1, 흰 글자 6.1
+ * - destructive: 바탕 5.3 / 카드 5.8
+ * - input(컨트롤 경계): 바탕 3.1 / 카드 3.4 — 비텍스트 3:1 기준
+ */
 
 @theme inline {
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic',
+    sans-serif;
+  --font-heading: var(--font-sans);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.375);
+  --radius-2xl: calc(var(--radius) * 1.75);
+
+  --shadow-card:
+    0 1px 2px rgb(21 25 43 / 0.04), 0 4px 16px rgb(21 25 43 / 0.05);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: light;
+
+  --background: #eff4fc;
+  --foreground: #15192b;
+  --card: #ffffff;
+  --card-foreground: #15192b;
+  --popover: #ffffff;
+  --popover-foreground: #15192b;
+
+  /* 행동 전용 파랑: 버튼·선택 칩·링크·포커스에만 쓴다. 배지·장식에는 쓰지 않는다. */
+  --primary: #1d56e0;
+  --primary-foreground: #ffffff;
+
+  /* 채도 낮은 하늘빛 면: 보조 버튼·배지 바탕·hover */
+  --secondary: #e6ecf7;
+  --secondary-foreground: #15192b;
+  --muted: #e6ecf7;
+  --muted-foreground: #525c73;
+  --accent: #e6ecf7;
+  --accent-foreground: #15192b;
+
+  --destructive: #c02b2b;
+  --border: #d5dfef;
+  --input: #7f8ca8;
+  --ring: #1d56e0;
+
+  --radius: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  ::selection {
+    background-color: rgb(29 86 224 / 0.18);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
 }
