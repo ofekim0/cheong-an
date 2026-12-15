@@ -18,6 +18,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
+import { seedAnnouncement } from './helpers/announcements';
 import {
   ensureTestUser,
   getTestSupabaseEnv,
@@ -74,4 +75,19 @@ setup('세션 주입: 테스트 유저 로그인 → storageState 기록', async
     STORAGE_STATE,
     JSON.stringify({ cookies, origins: [] }, null, 2),
   );
+});
+
+/**
+ * 공고 시드 (#101 → #111 Step b-2).
+ *
+ * 모든 spec보다 먼저 넣는다. 홈(`/`)과 목록(`/announcements`)은 같은 `'use cache'`
+ * 항목(`fetchAllAnnouncements`)을 읽고, DB에 직접 넣은 row는 그 캐시를 무효화하지
+ * 않는다. spec이 각자 시드하면 다른 spec이 먼저 `/`를 열어 "시드 없는 결과"를 캐시에
+ * 남기는 순간 목록·홈 단언이 실행 순서에 따라 깨진다. 시드가 실행 시작부터 존재하면
+ * 캐시가 언제 만들어지든 시드를 담는다.
+ *
+ * 지우지 않는다 — upsert라 반복 실행해도 1건이고, 테스트 전용 프로젝트에만 들어간다.
+ */
+setup('공고 시드: 시드 공고 upsert', async () => {
+  await seedAnnouncement();
 });

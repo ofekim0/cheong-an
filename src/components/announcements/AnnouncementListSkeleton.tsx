@@ -1,3 +1,4 @@
+import { AnnouncementCardSkeleton } from '@/components/announcements/AnnouncementCardSkeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /**
@@ -30,23 +31,7 @@ export function AnnouncementListSkeleton() {
 
       <ul className="mt-6 flex flex-col gap-3">
         {Array.from({ length: 5 }, (_, index) => (
-          <li
-            key={index}
-            className="bg-card shadow-card ring-border/70 flex gap-4 rounded-xl p-5 ring-1"
-          >
-            <div className="flex flex-1 flex-col gap-2.5">
-              <div className="flex gap-1.5">
-                <Skeleton className="h-6 w-11 rounded-full" />
-                <Skeleton className="h-6 w-16 rounded-full" />
-              </div>
-              <Skeleton className="h-5 w-4/5" />
-              <Skeleton className="h-4 w-2/5" />
-            </div>
-            <div className="flex flex-col items-end gap-1.5">
-              <Skeleton className="h-4 w-12" />
-              <Skeleton className="h-7 w-16" />
-            </div>
-          </li>
+          <AnnouncementCardSkeleton key={index} />
         ))}
       </ul>
     </div>

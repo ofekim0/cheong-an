@@ -38,7 +38,10 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm exec next dev --turbopack --port ${PORT}`,
-    url: baseURL,
+    // 준비 확인은 공고를 읽지 않는 경로로 한다(#111 Step b-2). 홈(`/`)은 최근 공고를
+    // 읽으므로, 여기서 `/`를 요청하면 setup의 시드보다 먼저 `'use cache'` 항목이
+    // "시드 없는 결과"로 만들어지고 목록·홈 단언이 전부 0건을 본다.
+    url: `${baseURL}/favicon.ico`,
     reuseExistingServer: !process.env.CI,
     // Playwright는 이 값을 process.env에 병합해 서버를 띄운다.
     env: testEnv,

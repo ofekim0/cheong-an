@@ -39,21 +39,17 @@ export const SEED_ANNOUNCEMENT = {
     'E2E 시드 본문 첫 줄입니다.\n둘째 줄은 줄바꿈 보존을 확인합니다.',
 } as const;
 
-/** 시드 공고를 upsert한다(`board_id` 충돌 키 — 멱등). */
+/**
+ * 시드 공고를 upsert한다(`board_id` 충돌 키 — 멱등).
+ *
+ * setup 프로젝트(`global.setup.ts`)만 부른다. spec에서 넣고 지우지 않는 이유는 그쪽
+ * 주석 참고 — 홈과 목록이 같은 캐시 항목을 읽어, spec별 시드는 실행 순서에 따라
+ * 캐시에 시드가 빠진다(#111 Step b-2). 지우지 않으므로 삭제 함수도 두지 않는다.
+ */
 export async function seedAnnouncement(): Promise<void> {
   const admin = getAdminClient();
   const { error } = await admin
     .from('announcements')
     .upsert(SEED_ANNOUNCEMENT, { onConflict: 'board_id' });
-  if (error) throw error;
-}
-
-/** 시드 공고를 삭제한다(`afterAll` 정리용). */
-export async function deleteAnnouncement(boardId: number): Promise<void> {
-  const admin = getAdminClient();
-  const { error } = await admin
-    .from('announcements')
-    .delete()
-    .eq('board_id', boardId);
   if (error) throw error;
 }
